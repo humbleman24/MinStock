@@ -1,0 +1,49 @@
+# Python cache / build
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Runtime outputs
+logs/
+*.log
+*.out
+
+# Training artifacts / checkpoints
+artifacts/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Data (raw/processed/metadata/cache)
+data/
+
+# Temporary / debug files
+tmp/
+*.tmp
+*.bak
+
+# Keep scripts and source tracked by default
+# (No need to whitelist: .gitignore only excludes matched paths.)
