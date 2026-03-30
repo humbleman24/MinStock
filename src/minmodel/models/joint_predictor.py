@@ -50,25 +50,13 @@ class JointTrendPredictor(nn.Module):
         
         # 1. Feature Extraction (TS2Vec -> [B*D, T, E])
         # If TS2Vec is frozen, we MUST use it in eval mode so BatchNorm/Dropout behave.
-        if getattr(self, 'freeze_ts2vec', True):
+        # 1. TS2Vec feature extraction
+        if self.freeze_ts2vec:
             self.ts2vec.eval()
-            with torch.no_grad():
-                # Some implementations of TS2Vec prefer .encode() when frozen to bypass training augmentations
-                if hasattr(self.ts2vec, "encode"):
-                    # encode(..., pooling="none") returns the raw [batch, T, E] seq
-                    # Note: We must check if the signature takes pooling="none"
-                    try:
-                        ts2vec_out = self.ts2vec.encode(x_flat, pooling="none")
-                    except TypeError:
-                        # Fallback if encode doesn't support pooling="none"
-                        ts2vec_out = self.ts2vec.encoder(x_flat)
-                else:
-                    ts2vec_out = self.ts2vec.encoder(x_flat)
+            ts2vec_out = self.ts2vec.encode(x_flat, pooling="none")
         else:
-            if hasattr(self.ts2vec, "encoder"):
-                ts2vec_out = self.ts2vec.encoder(x_flat)
-            else:
-                ts2vec_out = self.ts2vec(x_flat)
+            self.ts2vec.train()
+            ts2vec_out = self.ts2vec(x_flat)
         
         # 2. Pooling over the time dimension (T)
         if self.pooling_type == "last":
